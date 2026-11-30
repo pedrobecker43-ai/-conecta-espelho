@@ -3637,7 +3637,7 @@ H.classList.add('skr');
 /* ===== Vídeo do lazer na tela inicial: toca no lugar da fachada e, ao terminar, a fachada volta =====
    LAZER.on=true  → vale para todos os corretores.
    LAZER.on=false → só aparece em modo de teste, abrindo a página com ?lazer no endereço. */
-const LAZER={on:false,src:'sk/lazer.mp4',poster:'sk/lazer.jpg',url:'https://conecta.maxces.com.br/sk/lazer.mp4'}; /*LAZER*/
+const LAZER={on:true,src:'sk/lazer.mp4',poster:'sk/lazer.jpg',url:'https://conecta.maxces.com.br/sk/lazer.mp4'}; /*LAZER*/
 (function(){
   try{
     if(!(LAZER.on||/[?&]lazer\b/.test(location.search||'')))return;
