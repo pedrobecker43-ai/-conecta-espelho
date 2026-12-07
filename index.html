@@ -2249,7 +2249,26 @@ function renderSol(u,root){
 }
 
 // ---------- Vídeo personalizado (canvas + MediaRecorder) ----------
-const VID_OK=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
+const VID_OK=!!((window.VideoEncoder&&window.VideoFrame)||(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream));
+function loadScriptOnce(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('lib'));document.head.appendChild(s)})}
+// Gera o MP4 quadro a quadro (07/12/2026): duração exata e arquivo MP4 comum. O MediaRecorder grava MP4 fragmentado, que galeria e WhatsApp do celular leem como ~3 s.
+async function encodeMp4(cv,frame,DUR,onProg,isStopped){
+  if(!(window.VideoEncoder&&window.VideoFrame))return null;
+  const W=cv.width,H=cv.height,FPS=30,N=DUR*FPS;let codec=null;
+  for(const c of ['avc1.640028','avc1.4d0028','avc1.42e028','avc1.42001f']){try{const q=await VideoEncoder.isConfigSupported({codec:c,width:W,height:H,bitrate:6e6,framerate:FPS});if(q&&q.supported){codec=c;break}}catch(e){}}
+  if(!codec)return null;
+  if(!window.Mp4Muxer)await loadScriptOnce('mp4-muxer.js');
+  const mux=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:FPS},fastStart:'in-memory',firstTimestampBehavior:'offset'});
+  let err=null;const enc=new VideoEncoder({output:(ch,meta)=>{try{mux.addVideoChunk(ch,meta)}catch(e){err=e}},error:e=>{err=e}});
+  enc.configure({codec,width:W,height:H,bitrate:6e6,framerate:FPS});
+  for(let i=0;i<N;i++){if(isStopped()||err)break;frame(i/FPS);
+    const vf=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(vf,{keyFrame:i%60===0});vf.close();
+    if(i%3===0){onProg(i/N);await new Promise(r=>setTimeout(r,0))}
+    while(enc.encodeQueueSize>6&&!err)await new Promise(r=>setTimeout(r,8))}
+  if(isStopped()){try{enc.close()}catch(e){}return null}
+  if(err){try{enc.close()}catch(e){}throw err}
+  await enc.flush();enc.close();if(err)throw err;mux.finalize();onProg(1);
+  return new Blob([mux.target.buffer],{type:'video/mp4'})}
 function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src})}
 function openVideo(u){track('video_cliente',trackUnit(u));
   const d=document.getElementById('perfilDrawer');const cli=(u._sim&&u._sim.cli)||PRESENT.cli||'';
@@ -2290,17 +2309,22 @@ async function makeVideo(u,cli,d){
     else{cover(hero,0,0,W,H,1.1);ctx.fillStyle='rgba(11,26,51,.85)';ctx.fillRect(0,0,W,H);const a=ease((T-18)/0.6);ctx.globalAlpha=a;txt(P3(['Fale comigo','Talk to me','Hable conmigo']),540,700,56,gold,true,'center');txt(who,540,820,88,white,true,'center');if(imob)txt(imob,540,900,48,mute,false,'center');txt(wa,540,1040,72,white,true,'center');txt('WhatsApp',540,1110,40,mute,false,'center');if(logo)contain(logo,340,1400,400,120);txt('CONECTA TOWERS',540,1620,60,white,true,'center');txt('Bairro-parque · Porto Belo',540,1690,40,mute,false,'center');ctx.globalAlpha=1}
   }
   // record
-  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>{try{return MediaRecorder.isTypeSupported(m)}catch(e){return false}});
-  if(!mime){prog.textContent=P3(['Este navegador não grava vídeo. Abra no Chrome (Android) ou Safari (iPhone).','This browser cannot record video. Open in Chrome (Android) or Safari (iPhone).','Este navegador no graba video. Abra en Chrome (Android) o Safari (iPhone).']);go.disabled=false;return}
-  const ext=mime.startsWith('video/mp4')?'mp4':'webm';
+  let stopped=false,blob=null,ext='mp4';d._stop=()=>{stopped=true};
+  try{blob=await encodeMp4(cv,frame,20,k=>{fill.style.width=Math.round(100*k)+'%';prog.textContent=P3(['Gerando vídeo… ','Generating video… ','Generando video… '])+Math.round(100*k)+'%'},()=>stopped)}catch(e){blob=null}
+  if(stopped)return;
+  if(!blob){
+  const mime=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(m=>{try{return window.MediaRecorder&&MediaRecorder.isTypeSupported(m)}catch(e){return false}});
+  if(!mime||!cv.captureStream){prog.textContent=P3(['Este navegador não grava vídeo. Abra no Chrome (Android) ou Safari (iPhone).','This browser cannot record video. Open in Chrome (Android) or Safari (iPhone).','Este navegador no graba video. Abra en Chrome (Android) o Safari (iPhone).']);go.disabled=false;return}
+  ext=mime.startsWith('video/mp4')?'mp4':'webm';
   const stream=cv.captureStream(30);const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:6e6});const chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  const DUR=20;let start=null,raf=null,stopped=false;
+  const DUR=20;let start=null,raf=null;
   d._stop=()=>{stopped=true;if(raf)cancelAnimationFrame(raf);try{rec.state!=='inactive'&&rec.stop()}catch(e){}};
   const done=new Promise(res=>{rec.onstop=()=>res(new Blob(chunks,{type:mime}))});
   rec.start(250);
   const loop=ts=>{if(stopped)return;if(!start)start=ts;const T=(ts-start)/1000;frame(Math.min(T,DUR));fill.style.width=Math.min(100,100*T/DUR)+'%';prog.textContent=P3(['Gravando… ','Recording… ','Grabando… '])+Math.min(DUR,Math.floor(T))+' / '+DUR+' s';if(T<DUR)raf=requestAnimationFrame(loop);else{try{rec.stop()}catch(e){}}};
   raf=requestAnimationFrame(loop);
-  const blob=await done;if(stopped)return;
+  blob=await done;if(stopped)return;
+  }
   prog.textContent=P3(['Pronto: ','Ready: ','Listo: '])+(blob.size/1048576).toFixed(1)+' MB';
   const url=URL.createObjectURL(blob);const vd=d.querySelector('#vDone');vd.hidden=false;
   vd.innerHTML=`<video src="${url}" controls playsinline style="width:100%;max-width:270px;border-radius:10px;display:block;margin:0 auto 8px"></video><button class="btn primary" id="vSave">${P3(['Salvar vídeo','Save video','Guardar video'])}</button>`;
