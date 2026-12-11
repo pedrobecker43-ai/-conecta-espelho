@@ -927,7 +927,7 @@ img.logo.wt{display:none!important}
  <div class="view" id="view-bolso"></div>
  <div class="view" id="view-maxces"></div>
  <div class="view" id="view-docs">
-  <div class="viewhead"><h2 data-i18n="nav_docs">Documentos, Licenças e Aprovações</h2><span class="sub" style="color:var(--muted);font-size:12px" data-i18n="docs_sub">Toque na miniatura para ler o documento. "Baixar" salva o PDF; o WhatsApp envia o link do arquivo.</span><div class="grow"></div><button class="btn small" data-view="espelho" data-i18n="voltar_tabela">Voltar à tabela</button></div>
+  <div class="viewhead"><h2 data-i18n="nav_docs">Documentos, Licenças e Aprovações</h2><span class="sub" style="color:var(--muted);font-size:12px" data-i18n="docs_sub">Toque na miniatura para ler o documento. "Baixar" salva o PDF; o WhatsApp envia o link do arquivo.</span><div class="grow"></div><button class="btn small primary" id="docsZip" type="button">⤓ Baixar tudo (.zip)</button><button class="btn small" data-view="espelho" data-i18n="voltar_tabela">Voltar à tabela</button></div>
   <div class="files docs" id="docsGrid"></div>
  </div>
  <div class="view" id="view-galeria">
@@ -1125,7 +1125,19 @@ async function baixarTudo(btn){track('galeria_zip');
   finally{btn.disabled=false;btn.textContent=old}
 }
 document.getElementById('galZip').onclick=e=>baixarTudo(e.currentTarget);
-const _al=applyLang;applyLang=function(){_al.apply(this,arguments);document.querySelectorAll('.nav .btn[data-view]').forEach(b=>b.removeAttribute('data-label'));if(typeof mobileMenuDecorate==='function')mobileMenuDecorate();const nm=document.getElementById('navMaxces');if(nm)nm.textContent=P3(['Sobre a Maxces','About Maxces','Sobre Maxces']);if(document.getElementById('view-maxces'))renderMaxces();const b=document.getElementById('galZip');if(b)b.textContent='⤓ '+P3(['Baixar tudo (.zip)','Download all (.zip)','Descargar todo (.zip)'])};
+// ---------- baixar tudo (documentos) ----------
+// Um documento que falha cancela o pacote: um .zip chamado "tudo" não pode sair incompleto.
+async function baixarDocs(btn){track('docs_zip');
+  const old=btn.textContent;btn.disabled=true;
+  try{const Z=await loadJSZip();const zip=new Z();const folder=zip.folder('conecta-towers-documentos');let n=0;
+    for(const d of DOCS){btn.textContent=`${++n}/${DOCS.length}…`;const r=await fetch('docs/'+d.f);if(!r.ok)throw new Error(d.f);folder.file(String(n).padStart(2,'0')+'-'+d.f,await r.blob())}
+    btn.textContent=P3(['Compactando…','Zipping…','Comprimiendo…']);const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+    await deliverFile(blob,'conecta-towers-documentos.zip','zip')}
+  catch(e){toast(P3(['Não foi possível baixar todos os documentos. Tente de novo.','Could not download all documents. Please try again.','No se pudieron descargar todos los documentos. Intente de nuevo.']))}
+  finally{btn.disabled=false;btn.textContent=old}
+}
+document.getElementById('docsZip').onclick=e=>baixarDocs(e.currentTarget);
+const _al=applyLang;applyLang=function(){_al.apply(this,arguments);document.querySelectorAll('.nav .btn[data-view]').forEach(b=>b.removeAttribute('data-label'));if(typeof mobileMenuDecorate==='function')mobileMenuDecorate();const nm=document.getElementById('navMaxces');if(nm)nm.textContent=P3(['Sobre a Maxces','About Maxces','Sobre Maxces']);if(document.getElementById('view-maxces'))renderMaxces();const b=document.getElementById('galZip');if(b)b.textContent='⤓ '+P3(['Baixar tudo (.zip)','Download all (.zip)','Descargar todo (.zip)']);const dz=document.getElementById('docsZip');if(dz&&!dz.disabled)dz.textContent='⤓ '+P3(['Baixar tudo (.zip)','Download all (.zip)','Descargar todo (.zip)'])};
 
 // ---------- Mapa com zoom até o Conecta (painel inicial da aba Plantas) ----------
 // wide: vista afastada (792×338). near: vista próxima (1169×325), alinhada à wide pela afinidade A (near→wide). pin em coordenadas da wide.
