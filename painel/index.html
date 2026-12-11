@@ -23,6 +23,8 @@ nav{display:flex;gap:2px;flex-wrap:wrap}
 nav button{border:0;background:none;padding:7px 8px;font-family:var(--display);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent}
 nav button:hover{color:var(--text)}
 nav button.on{color:var(--accent);border-bottom-color:var(--accent)}
+@media(max-width:1540px){nav button{padding:7px 5px;letter-spacing:.07em}}
+@media(max-width:380px){nav button{padding:7px 4px;letter-spacing:.04em}}
 .hdr-r{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pill{font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap}
 .pill i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;box-shadow:0 0 8px var(--ok)}
@@ -113,7 +115,11 @@ tr:hover td{background:rgba(98,210,255,.04)}
 .blocked td{opacity:.7}
 tr.need td{background:rgba(255,95,95,.07)}tr.need td:first-child{box-shadow:inset 3px 0 0 var(--crit)}
 .tag.t-need{background:var(--crit);color:#1a0505;white-space:normal;line-height:1.25;padding:4px 7px;max-width:230px;font-family:var(--display);letter-spacing:.04em}
-tr[data-uni]{cursor:pointer}
+tr[data-uni],tr[data-el]{cursor:pointer}
+.eld{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 26px;line-height:1.55}
+.eld b{display:block;font-family:var(--display);font-weight:500;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:1px}
+.els{white-space:nowrap;color:var(--dim)}.els b{font-family:var(--display);font-size:16px;font-weight:600;color:var(--accent)}
+.bulk .eln{flex:1 1 100%;line-height:1.45}.bulk .eln b{color:var(--warn);font-weight:600}
 tr.sub td{background:var(--bg);padding:8px 8px 10px 44px}
 .who{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 22px}
 .who div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
@@ -176,7 +182,7 @@ footer{text-align:center;font-size:10px;color:var(--faint);letter-spacing:.06em}
 <div class="app hidden" id="app">
 <header>
   <div class="brand"><small>Conecta Towers · Maxces</small>Painel dos corretores</div>
-  <nav id="nav"><button data-go="home" class="on">Painel</button><button data-go="ev">Eventos</button><button data-go="cad">Cadastros</button><button data-go="imob">Imobiliárias</button><button data-go="prop">Propostas</button><button data-go="uni">Unidades</button><button data-go="uso">Uso</button><button data-go="blk">Bloqueados</button></nav>
+  <nav id="nav"><button data-go="home" class="on">Painel</button><button data-go="ev">Eventos</button><button data-go="cad">Cadastros</button><button data-go="imob">Imobiliárias</button><button data-go="prop">Propostas</button><button data-go="uni">Unidades</button><button data-go="uso">Uso</button><button data-go="elev">Elevador</button><button data-go="blk">Bloqueados</button></nav>
   <div class="hdr-r">
     <span class="pill" id="upd">—</span>
     <label class="tg"><input type="checkbox" class="chk" id="incAdmin"> equipe Maxces</label>
@@ -217,7 +223,7 @@ footer{text-align:center;font-size:10px;color:var(--faint);letter-spacing:.06em}
 const API='https://script.google.com/macros/s/AKfycbxY2w1LDlx8Qjxcbq1c7DsOx-wMXbQ2r3nfU9WgUbU3lg3DPbD1shZTmfavg2d3b8A0NA/exec';
 const SHEET='https://docs.google.com/spreadsheets/d/1W4ez01WiJ3CeRLN99dVp7gI1Dbi2mGtRqwWEBTHsD1A/edit';
 const LAB={tour_proposta:'Tour da proposta',video_apresentacao:'Vídeo de apresentação',tour_conecta:'Tour virtual Conecta',tour_regiao:'Tour pela região',cadastro:'Cadastro',login:'Login',login_falhou:'Login falhou',ficha:'Abriu ficha',pdf_proposta:'PDF proposta',pdf_proposta_renda:'PDF proposta + renda',pdf_ficha:'PDF ficha',pdf_renda:'PDF renda',vendi:'Marcou RESERVADO!',whatsapp_proposta:'Proposta WhatsApp',simulacao_aprovada:'Simulação aprovada',apresentacao:'Apresentação',video_cliente:'Vídeo cliente',galeria_zip:'Galeria (zip)',docs_zip:'Documentos (zip)',elevador:'Abriu O Elevador',elevador_unidade:'Elevador: abriu unidade',elevador_link:'Elevador: link ao cliente',doc_ver:'Viu documento',doc_baixar:'Baixou documento',uso:'Tempo em tela',cadastro_whatsapp:'Cadastro via WhatsApp',atendimento:'Atendimento informado',keynote_inicio:'Keynote: começou',keynote_fim:'Keynote: assistiu até o fim',keynote_compartilhar:'Keynote: compartilhou',keynote_pulou:'Keynote: pulou ou encerrou'};
-const ABAS={tour:'Plantas',espelho:'Tabela',galeria:'Galeria',docs:'Documentos',local:'Localização',guia:'Guia',obj:'Objeções',bolso:'Bolso',maxces:'Maxces',outro:'Outro'};
+const ABAS={tour:'Plantas',espelho:'Tabela',galeria:'Galeria',docs:'Documentos',local:'Localização',guia:'Guia',obj:'Objeções',bolso:'Bolso',maxces:'Maxces',elev:'Elevador',outro:'Outro'};
 function fmtDur(sec){sec=Math.round(sec||0);if(sec<60)return sec+' s';const m=Math.round(sec/60);if(m<60)return m+' min';const h=Math.floor(m/60);return h+'h '+String(m%60).padStart(2,'0')+'min'}
 function usoStats(ev){const m={};ev.forEach(e=>{if(!e.nome)return;const k=e.nome.trim();const o=m[k]=m[k]||{n:k,imob:e.imob,wa:e.wa,sec:0,dias:new Set(),last:null,abas:{},prop:0,ev:0};if(e.dt&&(!o.last||e.dt>o.last))o.last=e.dt;if(e.type==='uso'){const v=Number(String(e.valor).replace(',','.'))||0;o.sec+=v;o.dias.add(e.dt.toDateString());try{const d=JSON.parse(e.detalhe||'{}');for(const a in d)o.abas[a]=(o.abas[a]||0)+(+d[a]||0)}catch(x){}}else{o.ev++;if(PROP.includes(e.type))o.prop++;o.dias.add(e.dt.toDateString())}});return Object.values(m).sort((a,b)=>b.sec-a.sec)}
 const CLS=t=>/^pdf/.test(t)?'t-pdf':t==='vendi'||t==='simulacao_aprovada'||t==='cadastro'?'t-ok':t==='whatsapp_proposta'?'t-wa':t==='login_falhou'?'t-bad':t==='ficha'?'t-warn':'t-n';
@@ -272,7 +278,7 @@ function imobKey(s){const n=noAc(s).replace(/\u00a0/g,' ').trim(),c=n.replace(/[
   return k||c}
 function imobStats(){const m={};semEquipe(DATA.cad).forEach(c=>{const k=imobKey(c.imob),o=m[k]=m[k]||{k,names:{},cad:[]};o.cad.push(c);const nm=String(c.imob||'').trim();if(nm)o.names[nm]=(o.names[nm]||0)+1});
   return Object.values(m).map(o=>{o.n=o.k==='onovo'?'O Novo Imobiliário (ONI)':o.k==='~auto'?'Autônomo / não informado':(Object.entries(o.names).sort((a,b)=>b[1]-a[1]||b[0].length-a[0].length)[0]||[''])[0];o.cad.sort((a,b)=>b.dt-a.dt);o.last=o.cad[0].dt;return o}).sort((a,b)=>b.cad.length-a.cad.length||b.last-a.last)}
-const OPENI=new Set();
+const OPENI=new Set(),OPENE=new Set();
 function since(){const n=+$('#range').value;if(!n)return null;const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-n+1);return d}
 function inRange(e){const s=since();return !s||e.dt>=s}
 function fmtMoney(v,m){const n=Number(String(v).replace(/\./g,'').replace(',','.'));if(!v||isNaN(n))return v||'';return ({BRL:'R$',USD:'US$',EUR:'€'}[m]||m||'R$')+' '+n.toLocaleString('pt-BR',{minimumFractionDigits:0,maximumFractionDigits:0})}
@@ -283,7 +289,7 @@ function fmtDt(e){return e.ts.slice(0,16)}
 /* ---------- painel inicial ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ft]');if(!b)return;const f=$('#ftype');if([...f.options].some(o=>o.value===b.dataset.ft))f.value=b.dataset.ft},true);
 let VIEW='home',PAGE=0;const OPEN=new Set();
-const TIT={imob:'Imobiliárias',ev:'Eventos',cad:'Cadastros',prop:'Propostas',uni:'Unidades mais acessadas',uso:'Tempo de uso',blk:'Bloqueados'};
+const TIT={imob:'Imobiliárias',ev:'Eventos',cad:'Cadastros',prop:'Propostas',uni:'Unidades mais acessadas',uso:'Tempo de uso',elev:'Acessos ao Elevador',blk:'Bloqueados'};
 const num=v=>Number(String(v).replace(',','.'))||0;
 /* quantas linhas cabem no cartão (no celular o cartão cresce com o conteúdo, então usa um número fixo) */
 function fitN(box,rowH,fb){const h=box?box.clientHeight:0;return (innerWidth>=1000&&innerHeight>=600&&h>40)?Math.max(1,Math.floor((h-8)/rowH)):fb}
@@ -301,6 +307,36 @@ function uniStats(ev){
   return Object.values(m).sort((a,b)=>b.c-a.c||b.last-a.last);
 }
 const dtShort=d=>d?String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):'';
+/* O ELEVADOR: acessos por corretor. "elevador" = abriu o Elevador na página oficial; "elevador_unidade" = abriu a ficha de uma unidade lá dentro;
+   "elevador_link" = gerou o link da unidade para o cliente (botão "Compartilhar esta unidade"). O link aberto pelo cliente não gera registro.
+   Tempo no Elevador: vem do "Tempo em tela" (parte "elev"). A página oficial ainda não mede o tempo lá dentro; quando passar a medir,
+   basta pôr a data em EL_DESDE (ex.: '11/12/2026') para a coluna, o total e o aviso de tempo aparecerem. Vazio = tempo escondido. */
+const ELT=['elevador','elevador_unidade','elevador_link'],EL_DESDE='';
+function elUni(e){const d=String(e.detalhe||'').trim();if(!d)return '';
+  if(e.type==='elevador_link'){const m=/^([PM])(\d.*)$/i.exec(d);return m?(m[1].toUpperCase()==='P'?'Park ':'Mar ')+m[2]:d}
+  return d.replace(/^Torre\s+/i,'').replace(/\s*·\s*/,' ')}
+function elevStats(ev){
+  const m={},kq=e=>String(e.nome||'').trim().toLowerCase()||(e.dev?'dev:'+e.dev:'');
+  ev.forEach(e=>{if(!ELT.includes(e.type)||!e.dt)return;const k=kq(e);if(!k)return;
+    const o=m[k]=m[k]||{k,n:String(e.nome||'').trim()||'(sem nome)',imob:e.imob,wa:e.wa,ac:0,sec:0,dias:new Set(),first:null,last:null,un:{},lk:{},when:[]};
+    if(!o.imob&&e.imob)o.imob=e.imob;if(!o.wa&&e.wa)o.wa=e.wa;
+    if(!o.last||e.dt>o.last)o.last=e.dt;if(!o.first||e.dt<o.first)o.first=e.dt;o.dias.add(e.dt.toDateString());
+    if(e.type==='elevador'){o.ac++;o.when.push(e.dt)}
+    else{const u=elUni(e);if(u){const t=e.type==='elevador_unidade'?o.un:o.lk;t[u]=(t[u]||0)+1}}});
+  ev.forEach(e=>{if(e.type!=='uso')return;const o=m[kq(e)];if(!o)return;try{o.sec+=+JSON.parse(e.detalhe||'{}').elev||0}catch(x){}});
+  return Object.values(m).sort((a,b)=>b.ac-a.ac||b.last-a.last);
+}
+function elevResumo(){
+  const all=DATA.ev.filter(inRange),st=elevStats(semEquipe(all)),sum=a=>a.reduce((x,y)=>x+y,0);
+  const today=new Date();today.setHours(0,0,0,0);
+  const ac=sum(st.map(r=>r.ac)),hoje=sum(st.map(r=>r.when.filter(d=>d>=today).length)),un=new Set(st.flatMap(r=>Object.keys(r.un))).size,lk=sum(st.map(r=>sum(Object.values(r.lk)))),sec=sum(st.map(r=>r.sec));
+  const eq=$('#incAdmin').checked?0:all.filter(e=>e.type==='elevador'&&isAdmin(e)).length;
+  const S=(v,l)=>'<span class="els"><b>'+v+'</b> '+l+'</span>';
+  return S(ac.toLocaleString('pt-BR'),ac===1?'acesso':'acessos')+S(st.length,st.length===1?'corretor':'corretores')+S(hoje,'hoje')+S(un,un===1?'unidade vista':'unidades vistas')+S(lk,lk===1?'link ao cliente':'links ao cliente')+(EL_DESDE?S(sec?fmtDur(sec):'—','no Elevador'):'')+
+    '<span class="eln">Cada acesso é uma abertura do Elevador por um corretor, dentro da página oficial. Clique no corretor para ver as unidades e os horários. '+
+    (eq?'<b>'+eq+(eq===1?' acesso da equipe Maxces está oculto':' acessos da equipe Maxces estão ocultos')+'</b>: marque "equipe Maxces", no topo, para ver. ':'A equipe Maxces fica de fora, a menos que "equipe Maxces" esteja marcado. ')+
+    (EL_DESDE?'O tempo no Elevador é medido desde '+EL_DESDE+'. ':'')+'O link aberto pelo cliente não é registrado.</span>';
+}
 function render(){
   const ev=DATA.ev.filter(inRange),cad=DATA.cad.filter(inRange);
   const n=+$('#range').value;$('#chsub').textContent=n?'últimos '+n+' dias':'todo o período';
@@ -327,7 +363,7 @@ function render(){
   ];
   $('#kpis').innerHTML=K.map(k=>(k.go?'<button data-go="'+k.go+'"':'<div')+' class="kpi '+(k.c||'')+'"><div class="l">'+k.l+'</div><div class="v">'+k.v+'</div><div class="s">'+k.s+'</div>'+(k.go?'</button>':'</div>')).join('');
   /* Vídeo e tours: acessos e corretores no período (equipe Maxces fora, como nos demais contadores) */
-  $('#kpis').insertAdjacentHTML('beforeend','<div class="media"><span class="mt">Vídeo e tours</span>'+[['video_apresentacao','Vídeo de apresentação'],['tour_conecta','Tour virtual Conecta'],['tour_regiao','Tour pela região'],['tour_proposta','Tour da proposta'],['elevador','O Elevador']].map(([t,l])=>{const L=evC.filter(e=>e.type===t),w=new Set(L.map(e=>(e.nome||e.dev||'').toLowerCase()).filter(Boolean)).size,h=L.filter(e=>e.dt>=today).length;return '<button data-go="ev" data-ft="'+t+'" title="Ver os eventos"><b>'+L.length.toLocaleString('pt-BR')+'</b><span>'+l+'<small>'+(L.length?w+(w===1?' corretor':' corretores')+' · '+h+' hoje':'sem acessos no período')+'</small></span></button>'}).join('')+'</div>');
+  $('#kpis').insertAdjacentHTML('beforeend','<div class="media"><span class="mt">Vídeo e tours</span>'+[['video_apresentacao','Vídeo de apresentação'],['tour_conecta','Tour virtual Conecta'],['tour_regiao','Tour pela região'],['tour_proposta','Tour da proposta'],['elevador','O Elevador']].map(([t,l])=>{const L=evC.filter(e=>e.type===t),w=new Set(L.map(e=>(e.nome||e.dev||'').toLowerCase()).filter(Boolean)).size,h=L.filter(e=>e.dt>=today).length;return '<button '+(t==='elevador'?'data-go="elev" title="Ver os acessos ao Elevador"':'data-go="ev" data-ft="'+t+'" title="Ver os eventos"')+'><b>'+L.length.toLocaleString('pt-BR')+'</b><span>'+l+'<small>'+(L.length?w+(w===1?' corretor':' corretores')+' · '+h+' hoje':'sem acessos no período')+'</small></span></button>'}).join('')+'</div>');
   const na=$('#needAlert');na.classList.toggle('hidden',!need.length);
   if(need.length)na.innerHTML='<span>'+need.length+(need.length===1?' cadastro sem atendimento':' cadastros sem atendimento')+' · NOTIFICAR O ADMINISTRATIVO PARA SELECIONAR GERENTE DE ATENDIMENTO</span><button data-go="cad">Ver cadastros</button>';
   const types=[...new Set(DATA.ev.map(e=>e.type))].sort();
@@ -398,6 +434,13 @@ function table(){
       const who=Object.values(u.who).sort((a,b)=>b.c-a.c);
       return '<tr data-uni="'+esc(u.k)+'" title="Clique para ver os corretores que procuraram esta unidade"><td class="mono">'+(i+1)+'</td><td><b>'+esc(u.k)+'</b><br><span class="muted">'+esc(u.tipo)+'</span></td><td class="mono">'+fmtMoney(u.valor,'BRL')+'</td><td class="mono"><b>'+u.c+'</b><i class="hb" style="width:'+Math.round(u.c/mx*90)+'px"></i></td><td class="mono">'+u.fichas+'</td><td class="mono">'+u.prop+'</td><td class="mono">'+u.sim+'</td><td class="mono">'+u.res+'</td><td class="mono">'+who.length+' '+(OPEN.has(u.k)?'▾':'▸')+'</td><td class="mono">'+dtShort(u.last)+'</td></tr>'+
         (OPEN.has(u.k)?'<tr class="sub"><td colspan="10"><div class="who">'+who.map(w=>'<div><b>'+esc(w.n)+'</b> <span class="muted">'+esc(w.imob||'')+'</span><br><span class="mono">'+w.c+(w.c===1?' acesso':' acessos')+' · último '+dtShort(w.last)+'</span> '+waLink(w.wa)+'</div>').join('')+'</div></td></tr>':'')});
+  }else if(TAB==='elev'){
+    head='<th>#</th><th>Corretor</th><th>Acessos</th>'+(EL_DESDE?'<th>Tempo no Elevador</th>':'')+'<th>Unidades vistas</th><th>Links ao cliente</th><th>Dias</th><th>Primeiro acesso</th><th>Último acesso</th><th>WhatsApp</th>';none='Nenhum acesso ao Elevador no período.';
+    const st=elevStats(semEquipe(DATA.ev.filter(inRange))),mx=Math.max(1,...st.map(r=>r.ac)),sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+    const lst=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'pt',{numeric:true})).map(([u,c])=>esc(u)+(c>1?' <span class="muted">'+c+'×</span>':'')).join(' · ');
+    rows=st.map((r,i)=>({r,i})).filter(({r})=>!q||(r.n+' '+(r.imob||'')+' '+Object.keys(r.un).join(' ')+' '+Object.keys(r.lk).join(' ')).toLowerCase().includes(q)).map(({r,i})=>{const op=OPENE.has(r.k),nu=Object.keys(r.un).length,nl=sum(r.lk);
+      return '<tr data-el="'+esc(r.k)+'" title="Clique para ver as unidades e os horários"><td class="mono">'+(i+1)+'</td><td><b>'+(op?'▾ ':'▸ ')+esc(r.n)+'</b><br><span class="muted">'+esc(r.imob||'')+'</span></td><td class="mono"><b>'+r.ac+'</b><i class="hb" style="width:'+Math.round(r.ac/mx*90)+'px"></i></td>'+(EL_DESDE?'<td class="mono">'+(r.sec?fmtDur(r.sec):'—')+'</td>':'')+'<td class="mono">'+nu+'</td><td class="mono">'+nl+'</td><td class="mono">'+r.dias.size+'</td><td class="mono">'+dtShort(r.first)+'</td><td class="mono">'+dtShort(r.last)+'</td><td>'+waLink(r.wa)+'</td></tr>'+
+        (op?'<tr class="sub"><td colspan="'+(EL_DESDE?10:9)+'"><div class="eld"><div><b>Unidades vistas no Elevador</b>'+(nu?lst(r.un):'<span class="muted">nenhuma</span>')+'</div><div><b>Links gerados para o cliente</b>'+(nl?lst(r.lk):'<span class="muted">nenhum</span>')+'</div><div><b>Horários dos acessos</b><span class="mono" style="white-space:normal">'+(r.when.length?r.when.slice(0,24).map(dtShort).join(' · ')+(r.when.length>24?' · +'+(r.when.length-24):''):'—')+'</span></div></div></td></tr>':'')});
   }else if(TAB==='blk'){
     head='<th>Desde</th><th>Nome</th><th>Imobiliária</th><th>WhatsApp</th><th>E-mail</th><th>Motivo</th><th>Situação</th><th>Ações</th>';none='Nenhum corretor bloqueado.';
     rows=DATA.blk.filter(hit).map(b=>'<tr><td class="mono">'+esc(b.ts.slice(0,16))+'</td><td><b>'+esc(b.nome)+'</b></td><td>'+esc(b.imob)+'</td><td class="mono">'+esc(b.wa)+'</td><td>'+esc(b.email)+'</td><td class="muted">'+esc(b.motivo)+'</td><td>'+(b.ativo?'<span class="tag t-blk">bloqueado</span>':'<span class="tag t-ok">liberado</span>')+'</td><td>'+(b.ativo?'<button class="act ok" data-a="unblock" data-row="'+b.row+'">Liberar acesso</button>':'<button class="act blk" data-a="reblock" data-row="'+b.row+'">Bloquear de novo</button>')+'</td></tr>');
@@ -419,12 +462,13 @@ function go(v,q){
   $('#v-home').classList.toggle('hidden',v!=='home');$('#v-det').classList.toggle('hidden',v==='home');
   if(v==='home'){render();return}
   TAB=v;PAGE=0;$('#detT').textContent=TIT[v];$('#ftype').style.display=v==='ev'?'':'none';
-  $('#q').value=q||'';$('#q').placeholder=v==='imob'?'Buscar imobiliária ou corretor…':v==='blk'?'Buscar bloqueado…':v==='uso'?'Buscar corretor…':v==='uni'?'Buscar unidade, tipo ou corretor…':'Buscar por nome, imobiliária, unidade…';
+  $('#q').value=q||'';$('#q').placeholder=v==='imob'?'Buscar imobiliária ou corretor…':v==='blk'?'Buscar bloqueado…':v==='uso'?'Buscar corretor…':v==='uni'?'Buscar unidade, tipo ou corretor…':v==='elev'?'Buscar corretor, imobiliária ou unidade…':'Buscar por nome, imobiliária, unidade…';
   table();
 }
 document.addEventListener('click',ev=>{
   const li=ev.target.closest('#uniTop li[data-uni]');if(li){OPEN.clear();OPEN.add(li.dataset.uni);go('uni',li.dataset.uni);return}
   const ti=ev.target.closest('#tbl tr[data-imob]');if(ti&&!ev.target.closest('a,button')){const k=ti.dataset.imob;OPENI.has(k)?OPENI.delete(k):OPENI.add(k);table();return}
+  const te=ev.target.closest('#tbl tr[data-el]');if(te&&!ev.target.closest('a,button')){const k=te.dataset.el;OPENE.has(k)?OPENE.delete(k):OPENE.add(k);table();return}
   const tr=ev.target.closest('#tbl tr[data-uni]');if(tr&&!ev.target.closest('a,button')){const k=tr.dataset.uni;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);table();return}
   const b=ev.target.closest('[data-go]');if(b)go(b.dataset.go);
 });
@@ -454,6 +498,7 @@ function bulkBar(){
   const bb=$('#bulk');
   if(TAB==='imob'){bb.innerHTML='Imobiliárias informadas pelos corretores no cadastro, com as grafias diferentes agrupadas. Clique em uma imobiliária para ver os corretores, do cadastro mais recente para o mais antigo. Cada pessoa conta uma vez.';return}
   if(TAB==='uso'){bb.innerHTML='Tempo com a página visível e em uso (toques, rolagem, teclado), somado por corretor no período. A equipe Maxces (Pedro) fica de fora, a menos que "equipe Maxces" esteja marcado. Os eventos "Tempo em tela" ficam fora da lista de eventos; para vê-los, filtre por tipo.';return}
+  if(TAB==='elev'){bb.innerHTML=elevResumo();return}
   if(TAB==='uni'){bb.innerHTML='Unidades mais procuradas pelos corretores no período: fichas abertas, propostas, simulações, apresentações e reservas sinalizadas. Clique em uma unidade para ver quem procurou. A equipe Maxces fica de fora, a menos que "equipe Maxces" esteja marcado.';return}
   if(TAB==='blk'){bb.innerHTML='Corretor bloqueado é desconectado na próxima abertura do site e não consegue entrar nem com o código — em qualquer aparelho vinculado ao WhatsApp, ao e-mail ou ao aparelho do cadastro.';return}
   bb.innerHTML='<button class="btn2" id="delSel" disabled>Excluir selecionados</button><span id="selN">nenhum selecionado</span>'+(TAB==='cad'?'<button class="act del" id="delDups" style="margin-left:auto"></button><button class="act del" id="delTests">Apagar registros de teste</button>':'');
